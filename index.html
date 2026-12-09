@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>More diagnoses, fewer kids on medication</title>
+<style>
+body { margin: 0; background: #fff; color: #1b1e23; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 32px 16px 96px; }
+h1 { font-size: 38px; line-height: 1.15; margin: 0.3em 0 0.2em; }
+h2 { font-size: 24px; margin: 1.8em 0 0.4em; }
+p, li { max-width: 680px; }
+.figure { margin: 24px 0 40px; }
+#loading { color: #777; }
+</style>
+</head>
+<body>
+<main>
+<h1>More diagnoses, fewer kids on medication</h1>
+<h2>What has changed about ADHD in America</h2>
+<p>Pharmacies in the U.S. now receive more than three times as much amphetamine medication, like Adderall, per person as they did in 2006. Over the same years, the share of kids diagnosed with ADHD climbed too.</p>
+<p>It's easy to read those two facts together and conclude that ADHD is spreading and doctors are handing out pills. The data tells a more interesting story: much of the growth comes from people who used to be missed, and kids with ADHD are actually less likely to be on medication than they were a few years ago.</p>
+<p id="loading">Loading data…</p>
+<h2>Who gets diagnosed</h2>
+<p>Three steps: who has a diagnosis today, how that changed for kids, and what happened to the girls who were missed. Each chart responds to your mouse, and step 2 has buttons to switch views.</p>
+<div class="figure" id="fig-diagnosis"></div>
+<h2>What happens after a diagnosis</h2>
+<p>A diagnosis doesn't automatically mean medication. Scroll through to see who gets treated, and how.</p>
+<div class="figure" id="fig-treatment"></div>
+<h2>How much medication reaches pharmacies</h2>
+<p>Every time a manufacturer or distributor ships a stimulant to a pharmacy, it has to report it to the Drug Enforcement Administration. The DEA publishes the totals each year, which gives a full record of where these drugs went from 2006 to 2025.</p>
+<p>A gram of one drug isn't the same amount of medicine as a gram of another, so the chart converts grams into <strong>standard daily doses</strong> using the World Health Organization's defined daily dose for each drug (15 mg for amphetamine, 30 mg for lisdexamfetamine and methylphenidate). A value of 10 means enough was shipped for 10 of every 1,000 people to take one standard dose every day of the year. Switch to grams to see the raw amounts.</p>
+<p>Watch what happens to Adderall in 2023, the year after the shortage started, and what happens to Vyvanse at the same time. The shortage was felt by patients: in late 2023, 71.5% of adults taking stimulants said they'd had trouble filling a prescription because the medication was unavailable. The DEA, which caps how much of each drug can be made each year, kept its amphetamine limit flat from 2021 through 2024 and raised it in 2025.</p>
+<div class="figure" id="fig-supply"></div>
+<h2>Explore your state</h2>
+<p>The national numbers hide big differences between states. Pick a drug and a year, then click any state to compare it with the U.S. The colors use the same scale for every year, so a state that gets darker as you move the slider really did receive more. Below the map, the bar chart ranks the top ten states for the drug and year you picked, and the scatter plot checks whether states with more diagnosed kids also receive more medication.</p>
+<div class="figure" id="fig-explorer"></div>
+<h2>What to take away</h2>
+<p>More kids and adults have an ADHD diagnosis than ever, and more stimulant medication reaches pharmacies every year. But those two trends aren't the same story. Girls and adult women, who were long overlooked, account for a lot of the growth in diagnoses, and among diagnosed kids, medication use has gone down, not up.</p>
+<p>A few limits to keep in mind. These surveys count people who have been <em>diagnosed</em>, which isn't the same as how many people <em>have</em> ADHD. The kids survey changed its design in 2019, so the two parts of the first chart can't be compared directly. The DEA data counts what was shipped to pharmacies, not prescriptions filled or pills taken. And the WHO daily dose is a standard unit for comparing drugs, not the dose any one person takes.</p>
+<h2>Data and references</h2>
+<p><strong>Data</strong></p>
+<ul>
+<li>Xu, G., et al. "Twenty-Year Trends in Diagnosed Attention-Deficit/Hyperactivity Disorder Among US Children and Adolescents, 1997-2016." <em>JAMA Network Open</em>, vol. 1, no. 4, 2018, e181471. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6324288">Link</a></li>
+<li>Li, Y., et al. "Prevalence and Trends in Diagnosed ADHD Among US Children and Adolescents, 2017-2022." <em>JAMA Network Open</em>, vol. 6, no. 10, 2023, e2336872. Used for the 2017-2018 point. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10551769/">Link</a></li>
+<li>National Center for Health Statistics. "QuickStats: Percentage of Children and Adolescents Aged 5-17 Years Who Had Ever Received a Diagnosis of Attention-Deficit/Hyperactivity Disorder, by Sex and Year, United States, 2019-2025." <em>MMWR</em>, vol. 75, no. 42, 29 Oct. 2026, p. 630. <a href="https://www.cdc.gov/mmwr/volumes/75/wr/mm7542a2.htm">Link</a></li>
+<li>Katz, S. M., et al. "Trends in Parent-Reported ADHD Diagnosis and Treatment Among U.S. Children, 2016-2023." <em>Journal of Clinical Child and Adolescent Psychology</em>, vol. 55, no. 4, 2026. <a href="https://stacks.cdc.gov/view/cdc/260355">Link</a></li>
+<li>Zablotsky, B., et al. "ADHD Diagnosis and Treatment Among Adults: United States, 2025." NCHS Data Brief No. 577, 2026. <a href="https://www.cdc.gov/nchs/data/databriefs/db577.pdf">Link</a></li>
+<li>Danielson, M. L., et al. "State-Level Estimates of the Prevalence of Parent-Reported ADHD Diagnosis and Treatment Among U.S. Children and Adolescents, 2016 to 2019." <em>Journal of Attention Disorders</em>, vol. 26, no. 13, 2022, pp. 1685-1697. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9489617/">Link</a></li>
+<li>U.S. Drug Enforcement Administration. ARCOS Retail Drug Summary, Report 4, 2006-2025. <a href="https://www.deadiversion.usdoj.gov/arcos/retail_drug_summary/arcos-drug-summary-reports.html">Link</a></li>
+<li>U.S. Census Bureau. State population estimates, 2000-2025. <a href="https://www.census.gov/programs-surveys/popest.html">Link</a></li>
+<li>U.S. state boundaries from us-atlas (Albers USA projection). <a href="https://github.com/topojson/us-atlas">Link</a></li>
+</ul>
+<p><strong>Daily doses and context</strong></p>
+<ul>
+<li>WHO Collaborating Centre for Drug Statistics Methodology. ATC/DDD Index, group N06BA (amfetamine 15 mg, lisdexamfetamine 30 mg, methylphenidate 30 mg). <a href="https://atcddd.fhi.no/atc_ddd_index/?code=N06BA">Link</a></li>
+<li>
+<p>Mowlem, F. D., et al. "Sex Differences in Predicting ADHD Clinical Diagnosis and Pharmacological Treatment." <em>European Child &amp; Adolescent Psychiatry</em>, 2019. Summary by the Duke Center for Girls and Women with ADHD. <a href="https://psychiatry.duke.edu/duke-center-girls-women-adhd/research/research-spotlights/sex-differences-predicting-adhd">Link</a></p>
+</li>
+<li>
+<p>Staley, B. S., et al. "Attention-Deficit/Hyperactivity Disorder Diagnosis, Treatment, and Telehealth Use in Adults, National Center for Health Statistics Rapid Surveys System, United States, October-November 2023." <em>MMWR</em>, vol. 73, no. 40, 2024. <a href="https://www.cdc.gov/mmwr/volumes/73/wr/mm7340a1.htm">Link</a></p>
+</li>
+<li>U.S. Drug Enforcement Administration. Aggregate Production Quota History. <a href="https://www.deadiversion.usdoj.gov/quotas/Aggregate-Production-Quota-History.pdf">Link</a></li>
+</ul>
+<p><strong>Events marked on the charts</strong></p>
+<ul>
+<li>Drug Enforcement Administration. "Temporary Extension of COVID-19 Telemedicine Flexibilities for Prescription of Controlled Medications." <em>Federal Register</em>, 10 May 2023. <a href="https://www.federalregister.gov/documents/2023/05/10/2023-09936/temporary-extension-of-covid-19-telemedicine-flexibilities-for-prescription-of-controlled">Link</a></li>
+<li>U.S. Food and Drug Administration. "FDA Announces Shortage of Adderall." 12 Oct. 2022. <a href="https://www.fda.gov/drugs/drug-safety-communications/fda-announces-shortage-adderall">Link</a></li>
+<li>U.S. Food and Drug Administration. "FDA Approves Multiple Generics of ADHD and BED Treatment." Aug. 2023. <a href="https://www.fda.gov/drugs/news-events-human-drugs/fda-approves-multiple-generics-adhd-and-bed-treatment">Link</a></li>
+</ul>
+<p><strong>Code</strong></p>
+<ul>
+<li>Chart patterns based on the D3 gallery: <a href="https://observablehq.com/@d3/line-with-tooltip/2">line chart with tooltip</a>, <a href="https://observablehq.com/@d3/choropleth/2">choropleth</a>, <a href="https://observablehq.com/@d3/dot-plot/2">Cleveland dot plot</a> and <a href="https://observablehq.com/@d3/horizontal-bar-chart/2">horizontal bar chart</a>. The scrolling steps use the browser's IntersectionObserver.</li>
+</ul>
+<p><strong>Notes on the data</strong></p>
+<p>DEA Report 4 PDFs from 2016 to 2025 were scans, so the state tables were read with OCR and every row was checked: population × rate ÷ 100,000 had to equal grams, and the state totals had to match the DEA's national totals. The DEA divides by census counts that only update every ten years. That makes rates look too high in the years before each new census and creates false dips when the new count arrives (Adderall in 2021, for example), so the rates here use the Census Bureau's yearly population estimates instead.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="js/palette.js"></script>
+<script src="js/scrolly.js"></script>
+<script src="js/diagnosis.js"></script>
+<script src="js/treatment.js"></script>
+<script src="js/series.js"></script>
+<script src="js/linechart.js"></script>
+<script src="js/supply.js"></script>
+<script src="js/explorer.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
