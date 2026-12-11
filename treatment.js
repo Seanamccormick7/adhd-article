@@ -200,7 +200,7 @@ function treatmentScrolly(treatment, adults, palette) {
 
   return scrolly([
     {text: `Start with everyone who currently has ADHD. About <b>7 in 10 kids</b> get some kind of treatment, compared with about <b>half of adults</b>. For both, medication is the most common.`},
-    {text: `Kids are the group with a trend to follow. Here are the same three numbers for kids, traced back to 2016. Any treatment and medication were both higher back then, and the share getting <b>no treatment at all</b> rose from ${Math.round(100 - firstT.any_treatment)}% to ${Math.round(100 - lastT.any_treatment)}%.`},
+    {text: `Kids are the group with a trend to follow. Here are the same three numbers for kids, traced back to 2016. The share getting <b>any treatment</b> dropped from ${Math.round(firstT.any_treatment)}% to ${Math.round(lastT.any_treatment)}%.`},
     {text: `The biggest drop is in medication. The share of kids with ADHD <b>taking medication fell every survey</b>, from ${Math.round(firstT.medication)}% to ${Math.round(lastT.medication)}%. Behavioral treatment stayed between 45% and 49%.`},
     {text: `Put those together. The share of kids with ADHD rose from ${firstT.current_adhd_pct_of_children}% to ${lastT.current_adhd_pct_of_children}%, but a smaller share of them take medication, so <b>the share of all kids on ADHD medication barely moved</b>: about ${fmt1(firstT.medicatedAll)}% to ${fmt1(lastT.medicatedAll)}%.`}
   ], {width, height, stateful: build});

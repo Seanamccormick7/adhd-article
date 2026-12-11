@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>More diagnoses, fewer kids on medication</title>
+<title>More diagnoses, but not more kids on medication</title>
 <style>
 body { margin: 0; background: #fff; color: #1b1e23; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
 main { max-width: 960px; margin: 0 auto; padding: 32px 16px 96px; }
@@ -16,10 +16,10 @@ p, li { max-width: 680px; }
 </head>
 <body>
 <main>
-<h1>More diagnoses, fewer kids on medication</h1>
+<h1>More diagnoses, but not more kids on medication</h1>
 <h2>What has changed about ADHD in America</h2>
 <p>Pharmacies in the U.S. now receive more than three times as much amphetamine medication, like Adderall, per person as they did in 2006. Over the same years, the share of kids diagnosed with ADHD climbed too.</p>
-<p>It's easy to read those two facts together and conclude that ADHD is spreading and doctors are handing out pills. The data tells a more interesting story: much of the growth comes from people who used to be missed, and kids with ADHD are actually less likely to be on medication than they were a few years ago.</p>
+<p>It's easy to read those two facts together and conclude that ADHD is spreading and doctors are handing out pills. The data tells a more interesting story: much of the growth comes from people who used to be missed, and a smaller share of kids with ADHD take medication than in 2016, so even as diagnoses rose, the share of all kids on ADHD medication stayed about the same.</p>
 <p id="loading">Loading data…</p>
 <h2>Who gets diagnosed</h2>
 <p>Three steps: who has a diagnosis today, how that changed for kids, and what happened to the girls who were missed. Each chart responds to your mouse, and step 2 has buttons to switch views.</p>
@@ -30,6 +30,7 @@ p, li { max-width: 680px; }
 <h2>How much medication reaches pharmacies</h2>
 <p>Every time a manufacturer or distributor ships a stimulant to a pharmacy, it has to report it to the Drug Enforcement Administration. The DEA publishes the totals each year, which gives a full record of where these drugs went from 2006 to 2025.</p>
 <p>A gram of one drug isn't the same amount of medicine as a gram of another, so the chart converts grams into <strong>standard daily doses</strong> using the World Health Organization's defined daily dose for each drug (15 mg for amphetamine, 30 mg for lisdexamfetamine and methylphenidate). A value of 10 means enough was shipped for 10 of every 1,000 people to take one standard dose every day of the year. Switch to grams to see the raw amounts.</p>
+<p>Amphetamine doses per person more than tripled since 2006, but the share of kids on ADHD medication barely moved. So who is filling these prescriptions? The chart on the right uses insurance claims from 2016 to 2021. Hover the shaded years on the left, or pick a year, and compare the bars with the 2016 outlines: boys and young men filled fewer prescriptions, while adults filled more, especially women between 25 and 44.</p>
 <p>Watch what happens to Adderall in 2023, the year after the shortage started, and what happens to Vyvanse at the same time. The shortage was felt by patients: in late 2023, 71.5% of adults taking stimulants said they'd had trouble filling a prescription because the medication was unavailable. The DEA, which caps how much of each drug can be made each year, kept its amphetamine limit flat from 2021 through 2024 and raised it in 2025.</p>
 <div class="figure" id="fig-supply"></div>
 <h2>Explore your state</h2>
@@ -47,6 +48,7 @@ p, li { max-width: 680px; }
 <li>Katz, S. M., et al. "Trends in Parent-Reported ADHD Diagnosis and Treatment Among U.S. Children, 2016-2023." <em>Journal of Clinical Child and Adolescent Psychology</em>, vol. 55, no. 4, 2026. <a href="https://stacks.cdc.gov/view/cdc/260355">Link</a></li>
 <li>Zablotsky, B., et al. "ADHD Diagnosis and Treatment Among Adults: United States, 2025." NCHS Data Brief No. 577, 2026. <a href="https://www.cdc.gov/nchs/data/databriefs/db577.pdf">Link</a></li>
 <li>Danielson, M. L., et al. "State-Level Estimates of the Prevalence of Parent-Reported ADHD Diagnosis and Treatment Among U.S. Children and Adolescents, 2016 to 2019." <em>Journal of Attention Disorders</em>, vol. 26, no. 13, 2022, pp. 1685-1697. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9489617/">Link</a></li>
+<li>Danielson, M. L., et al. "Trends in Stimulant Prescription Fills Among Commercially Insured Children and Adults, United States, 2016-2021." <em>MMWR</em>, vol. 72, no. 13, 2023, pp. 327-332. <a href="https://www.cdc.gov/mmwr/volumes/72/wr/mm7213a1.htm">Link</a></li>
 <li>U.S. Drug Enforcement Administration. ARCOS Retail Drug Summary, Report 4, 2006-2025. <a href="https://www.deadiversion.usdoj.gov/arcos/retail_drug_summary/arcos-drug-summary-reports.html">Link</a></li>
 <li>U.S. Census Bureau. State population estimates, 2000-2025. <a href="https://www.census.gov/programs-surveys/popest.html">Link</a></li>
 <li>U.S. state boundaries from us-atlas (Albers USA projection). <a href="https://github.com/topojson/us-atlas">Link</a></li>
@@ -73,7 +75,7 @@ p, li { max-width: 680px; }
 <li>Chart patterns based on the D3 gallery: <a href="https://observablehq.com/@d3/line-with-tooltip/2">line chart with tooltip</a>, <a href="https://observablehq.com/@d3/choropleth/2">choropleth</a>, <a href="https://observablehq.com/@d3/dot-plot/2">Cleveland dot plot</a> and <a href="https://observablehq.com/@d3/horizontal-bar-chart/2">horizontal bar chart</a>. The scrolling steps use the browser's IntersectionObserver.</li>
 </ul>
 <p><strong>Notes on the data</strong></p>
-<p>DEA Report 4 PDFs from 2016 to 2025 were scans, so the state tables were read with OCR and every row was checked: population × rate ÷ 100,000 had to equal grams, and the state totals had to match the DEA's national totals. The DEA divides by census counts that only update every ten years. That makes rates look too high in the years before each new census and creates false dips when the new count arrives (Adderall in 2021, for example), so the rates here use the Census Bureau's yearly population estimates instead.</p>
+<p>The DEA divides by census counts that only update every ten years. That makes rates look too high in the years before each new census and creates false dips when the new count arrives (Adderall in 2021, for example), so the rates here use the Census Bureau's yearly population estimates instead.</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="palette.js"></script>

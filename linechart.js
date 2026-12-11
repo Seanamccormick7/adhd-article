@@ -10,9 +10,13 @@ function drugLineChart(series, options) {
     onYear = null,
     onDrug = null,
     unit = "doses",
-    labelSpace = 130
+    labelSpace = 130,
+    band = null,
+    onHover = null,
+    onLeave = null
   } = options;
-  const margin = {top: events.length ? 70 : 44, right: labelSpace, bottom: 30, left: 50};
+  const eventRows = events.length ? d3.max(events, e => e.row) + 1 : 0;
+  const margin = {top: events.length ? 30 + eventRows * 24 : 44, right: labelSpace, bottom: 30, left: 50};
   const fmt = palette.units[unit].format;
 
   const root = d3.create("div")
@@ -55,6 +59,21 @@ function drugLineChart(series, options) {
       .attr("text-anchor", "start")
       .text(`↑ ${palette.units[unit].axis}`));
 
+  if (band) {
+    svg.append("rect")
+      .attr("x", x(band.from))
+      .attr("width", x(band.to) - x(band.from))
+      .attr("y", margin.top)
+      .attr("height", height - margin.top - margin.bottom)
+      .attr("fill", "#f2f2f2");
+    svg.append("text")
+      .attr("x", (x(band.from) + x(band.to)) / 2)
+      .attr("y", height - margin.bottom - 6)
+      .attr("text-anchor", "middle")
+      .attr("fill", "#888")
+      .text(band.label);
+  }
+
   for (const e of events) {
     svg.append("line")
       .attr("x1", x(e.date))
@@ -65,7 +84,7 @@ function drugLineChart(series, options) {
       .attr("stroke-dasharray", "3,3");
     svg.append("text")
       .attr("x", x(e.date) + (e.anchor === "end" ? -4 : 4))
-      .attr("y", margin.top - 50 + e.row * 22)
+      .attr("y", 14 + e.row * 24)
       .attr("text-anchor", e.anchor || "start")
       .attr("fill", "#333")
       .call(t => t.append("tspan").attr("x", x(e.date) + (e.anchor === "end" ? -4 : 4)).attr("font-weight", "bold").text(e.when))
@@ -159,10 +178,12 @@ function drugLineChart(series, options) {
         .style("left", `${left > width * k - 190 ? left - 200 : left}px`)
         .style("top", `${margin.top * k}px`)
         .html(`<b>${yr}</b><br>${lines.join("<br>")}`);
+      if (onHover) onHover(yr);
     })
     .on("pointerleave", () => {
       rule.style("display", "none");
       tip.style("display", "none");
+      if (onLeave) onLeave();
     })
     .on("click", event => {
       if (onYear) onYear(Math.round(x.invert(d3.pointer(event)[0])));

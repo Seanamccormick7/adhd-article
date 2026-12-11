@@ -45,8 +45,14 @@ function diagnosisScrolly(diagnosis, adults, treatment, palette) {
   };
 
   function lifespan(g, ctx) {
-    const top = 96;
+    const top = 104;
     title(g, "Who has an ADHD diagnosis today?", "Percent who currently have an ADHD diagnosis. Kids and adults come from different surveys.");
+    const medColor = "#555";
+    const restColor = "#c8c8c8";
+    [["taking ADHD medication", medColor], ["not taking medication", restColor]].forEach(([label, c], i) => {
+      g.append("rect").attr("x", 4 + i * 170).attr("y", 48).attr("width", 12).attr("height", 12).attr("fill", c);
+      g.append("text").attr("x", 20 + i * 170).attr("y", 58).text(label);
+    });
     const y = d3.scaleLinear([0, 20], [height - m.bottom - 16, top]);
     const kidX = [m.left + 6, m.left + 96];
     const adultX = [m.left + 150, width - 20];
@@ -63,44 +69,67 @@ function diagnosisScrolly(diagnosis, adults, treatment, palette) {
     };
     panel(kidX[0], kidX[1], "Kids 3 to 17", "NSCH 2022-2023");
     panel(adultX[0], adultX[1], "Adults 18+", "NHIS 2025");
+
+    const medOf = d => d.value * d.med / 100;
+    const tipFor = d => `<b>${d.name}</b><br>${d.value}% currently diagnosed${d.oneIn ? ", " + d.oneIn : ""}<br>${Math.round(d.med)}% of them take medication<br>so about ${d3.format(".1f")(medOf(d))}% of all ${d.kid ? "kids" : "adults in this group"} take ADHD medication${d.src ? `<br><span style="color:#777">${d.src}</span>` : ""}`;
+
+    function bar(sel, d, x0, w) {
+      sel.select("rect.rest").attr("x", x0).attr("width", w).attr("y", y(d.value)).attr("height", y(medOf(d)) - y(d.value));
+      sel.select("rect.med").attr("x", x0).attr("width", w).attr("y", y(medOf(d))).attr("height", y(0) - y(medOf(d)));
+    }
+    function makeBar(parent, d) {
+      const b = parent.append("g").datum(d)
+        .on("pointermove", event => {
+          const [mx, my] = d3.pointer(event, ctx.svg.node());
+          showTip(ctx, mx, my, tipFor(d));
+        })
+        .on("pointerleave", () => ctx.tip.style("display", "none"));
+      b.append("rect").attr("class", "rest").attr("fill", restColor);
+      b.append("rect").attr("class", "med").attr("fill", medColor);
+      return b;
+    }
+
+    const kidD = {name: "Kids 3 to 17", value: kidsNow.current_adhd_pct_of_children, med: kidsNow.medication, kid: true, oneIn: "about 1 in 10", src: "National Survey of Children's Health, 2022-2023"};
+    bar(makeBar(g, kidD), kidD, kidX[0], kidX[1] - kidX[0]);
+    g.append("text").attr("x", (kidX[0] + kidX[1]) / 2).attr("y", y(kidD.value) - 22).attr("text-anchor", "middle").attr("font-weight", "bold").text(`${kidD.value}%`);
+    g.append("text").attr("x", (kidX[0] + kidX[1]) / 2).attr("y", y(kidD.value) - 8).attr("text-anchor", "middle").attr("fill", "#555").text("about 1 in 10");
     g.append("line").attr("x1", m.left).attr("x2", width - 20).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "#333");
 
-    const kid = kidsNow.current_adhd_pct_of_children;
-    g.append("rect").attr("x", kidX[0]).attr("width", kidX[1] - kidX[0]).attr("y", y(kid)).attr("height", y(0) - y(kid)).attr("fill", "#777")
-      .on("pointermove", () => showTip(ctx, kidX[1], y(kid), `<b>Kids 3 to 17</b><br>${kid}% currently diagnosed, about 1 in 10<br>${Math.round(kidsNow.medication)}% of them take medication<br><span style="color:#777">National Survey of Children's Health, 2022-2023</span>`))
-      .on("pointerleave", () => ctx.tip.style("display", "none"));
-    g.append("text").attr("x", (kidX[0] + kidX[1]) / 2).attr("y", y(kid) - 22).attr("text-anchor", "middle").attr("font-weight", "bold").text(`${kid}%`);
-    g.append("text").attr("x", (kidX[0] + kidX[1]) / 2).attr("y", y(kid) - 8).attr("text-anchor", "middle").attr("fill", "#555").text("about 1 in 10");
-
-    const bx = d3.scaleBand(ages.map(d => d.group), adultX).padding(0.25);
+    const allD = {name: "All adults", value: all.prevalence, med: all.medication, oneIn: "about 1 in 13", src: "National Health Interview Survey, 2025"};
+    const ageD = ages.map(d => ({name: `Adults ${d.group}`, group: d.group, value: d.prevalence, med: d.medication}));
+    const bx = d3.scaleBand(ageD.map(d => d.group), adultX).padding(0.25);
     const allW = 110;
     const allX = (adultX[0] + adultX[1]) / 2 - allW / 2;
     let expanded = false;
 
-    const ageBars = g.append("g").selectAll("rect").data(ages).join("rect")
-      .attr("x", allX).attr("width", allW).attr("y", y(all.prevalence)).attr("height", y(0) - y(all.prevalence))
-      .attr("fill", d => d.prevalence > 14 ? "#333" : "#aaa").attr("opacity", 0)
-      .on("pointermove", (event, d) => showTip(ctx, bx(d.group) + bx.bandwidth() / 2, y(d.prevalence), `<b>Adults ${d.group}</b><br>${d.prevalence}% currently diagnosed<br>${Math.round(d.medication)}% of them take medication`))
-      .on("pointerleave", () => ctx.tip.style("display", "none"));
-    const allBar = g.append("rect").attr("x", allX).attr("width", allW).attr("y", y(all.prevalence)).attr("height", y(0) - y(all.prevalence)).attr("fill", "#aaa")
-      .on("pointermove", () => showTip(ctx, allX + allW, y(all.prevalence), `<b>All adults</b><br>${all.prevalence}% currently diagnosed, about 1 in 13<br>${Math.round(all.medication)}% of them take medication<br><span style="color:#777">National Health Interview Survey, 2025</span>`))
-      .on("pointerleave", () => ctx.tip.style("display", "none"));
+    const ageBars = ageD.map(d => {
+      const b = makeBar(g, d).attr("opacity", 0).attr("pointer-events", "none");
+      bar(b, allD, allX, allW);
+      return b;
+    });
+    const allBar = makeBar(g, allD);
+    bar(allBar, allD, allX, allW);
     const allLabel = g.append("g");
     allLabel.append("text").attr("x", allX + allW / 2).attr("y", y(all.prevalence) - 22).attr("text-anchor", "middle").attr("font-weight", "bold").text(`${all.prevalence}%`);
     allLabel.append("text").attr("x", allX + allW / 2).attr("y", y(all.prevalence) - 8).attr("text-anchor", "middle").attr("fill", "#555").text("about 1 in 13");
-    const ageLabels = g.append("g").attr("opacity", 0);
-    ageLabels.selectAll("text.v").data(ages).join("text").attr("class", "v")
-      .attr("x", d => bx(d.group) + bx.bandwidth() / 2).attr("y", d => y(d.prevalence) - 6).attr("text-anchor", "middle").attr("font-weight", "bold").text(d => d.prevalence + "%");
-    ageLabels.selectAll("text.a").data(ages).join("text").attr("class", "a")
+    const ageLabels = g.append("g").attr("opacity", 0).attr("pointer-events", "none");
+    ageLabels.selectAll("text.v").data(ageD).join("text").attr("class", "v")
+      .attr("x", d => bx(d.group) + bx.bandwidth() / 2).attr("y", d => y(d.value) - 6).attr("text-anchor", "middle").attr("font-weight", "bold").text(d => d.value + "%");
+    ageLabels.selectAll("text.a").data(ageD).join("text").attr("class", "a")
       .attr("x", d => bx(d.group) + bx.bandwidth() / 2).attr("y", y(0) + 14).attr("text-anchor", "middle").text(d => d.group);
     ageLabels.append("line").attr("x1", adultX[0]).attr("x2", adultX[1]).attr("y1", y(all.prevalence)).attr("y2", y(all.prevalence))
-      .attr("stroke", "#333").attr("stroke-dasharray", "5,4").attr("pointer-events", "none");
+      .attr("stroke", "#333").attr("stroke-dasharray", "5,4");
     ageLabels.append("text").attr("x", adultX[1]).attr("y", y(all.prevalence) - 5).attr("text-anchor", "end").attr("fill", "#333").attr("font-size", 11).text(`all adults ${all.prevalence}%`);
     const allCaption = g.append("text").attr("x", allX + allW / 2).attr("y", y(0) + 14).attr("text-anchor", "middle").text("All adults");
 
     const btn = g.append("g").attr("transform", `translate(${adultX[0] + 20},${height - 30})`).style("cursor", "pointer");
-    const btnRect = btn.append("rect").attr("width", 200).attr("height", 24).attr("rx", 4).attr("fill", "#333");
+    btn.append("rect").attr("width", 200).attr("height", 24).attr("rx", 4).attr("fill", "#333");
     const btnText = btn.append("text").attr("x", 100).attr("y", 16).attr("text-anchor", "middle").attr("fill", "white");
+
+    function move(b, d, x0, w, t) {
+      b.select("rect.rest").transition(t).attr("x", x0).attr("width", w).attr("y", y(d.value)).attr("height", y(medOf(d)) - y(d.value));
+      b.select("rect.med").transition(t).attr("x", x0).attr("width", w).attr("y", y(medOf(d))).attr("height", y(0) - y(medOf(d)));
+    }
 
     function toggle(animate) {
       const t = g.transition().duration(animate ? 800 : 0);
@@ -109,15 +138,15 @@ function diagnosisScrolly(diagnosis, adults, treatment, palette) {
         allBar.attr("pointer-events", "none").transition(t).attr("opacity", 0);
         allLabel.transition(t).attr("opacity", 0);
         allCaption.transition(t).attr("opacity", 0);
-        ageBars.attr("pointer-events", null).attr("opacity", 1).transition(t)
-          .attr("x", d => bx(d.group)).attr("width", bx.bandwidth())
-          .attr("y", d => y(d.prevalence)).attr("height", d => y(0) - y(d.prevalence));
+        ageBars.forEach((b, i) => { b.attr("opacity", 1).attr("pointer-events", null); move(b, ageD[i], bx(ageD[i].group), bx.bandwidth(), t); });
         ageLabels.transition(t).delay(animate ? 500 : 0).attr("opacity", 1);
       } else {
         ageLabels.transition(t).attr("opacity", 0);
-        ageBars.attr("pointer-events", "none").transition(t)
-          .attr("x", allX).attr("width", allW).attr("y", y(all.prevalence)).attr("height", y(0) - y(all.prevalence))
-          .transition().duration(0).attr("opacity", 0);
+        ageBars.forEach(b => {
+          b.attr("pointer-events", "none");
+          move(b, allD, allX, allW, t);
+          b.transition(t).transition().duration(0).attr("opacity", 0);
+        });
         allBar.attr("pointer-events", null).transition(t).delay(animate ? 600 : 0).attr("opacity", 1);
         allLabel.transition(t).delay(animate ? 600 : 0).attr("opacity", 1);
         allCaption.transition(t).delay(animate ? 600 : 0).attr("opacity", 1);
@@ -127,63 +156,125 @@ function diagnosisScrolly(diagnosis, adults, treatment, palette) {
     toggle(false);
   }
 
-  function kidsTrend(g, ctx, view, redraw) {
+  function kidsTrend(g, ctx) {
     const subs = {
       sex: "Percent of kids ever diagnosed, National Health Interview Survey",
       all: "Percent of kids ever diagnosed, National Health Interview Survey",
       share: "Estimated percent of diagnosed kids who are girls"
     };
-    title(g, "Kids ever diagnosed with ADHD, 1997 to 2025", subs[view]);
-    buttons(g, [{key: "all", label: "All kids"}, {key: "sex", label: "Boys vs. girls"}, {key: "share", label: "Girls' share"}], view, redraw);
-    const y = view === "share" ? d3.scaleLinear([0, 60], [height - m.bottom, m.top]) : d3.scaleLinear([0, 20], [height - m.bottom, m.top]);
+    const views = {all: ["total"], sex: ["boys", "girls"], share: ["share"]};
+    const scales = {
+      all: d3.scaleLinear([0, 20], [height - m.bottom, m.top]),
+      sex: d3.scaleLinear([0, 20], [height - m.bottom, m.top]),
+      share: d3.scaleLinear([0, 60], [height - m.bottom, m.top])
+    };
+    const specs = {
+      total: {name: "All kids", color: "#333", value: d => d.total},
+      boys: {name: "Boys", color: palette.sex.Boys, value: d => d.boys},
+      girls: {name: "Girls", color: palette.sex.Girls, value: d => d.girls},
+      share: {name: "Girls", color: palette.sex.Girls, value: girlShare}
+    };
+    const keys = Object.keys(specs);
+    const shapeOf = (key, scale, rows) => d3.line(d => x(d.year_mid), d => scale(specs[key].value(d)))(rows);
+    const fmtEnd = (key, d) => key === "share" ? Math.round(specs[key].value(d)) : specs[key].value(d);
+
+    const titleText = g.append("text").attr("x", 4).attr("y", 18).attr("font-weight", "bold").attr("font-size", 14).text("Kids ever diagnosed with ADHD, 1997 to 2025");
+    const subText = g.append("text").attr("x", 4).attr("y", 36).attr("fill", "#555");
+    const buttonG = g.append("g");
     g.append("g").attr("transform", `translate(0,${height - m.bottom})`).call(d3.axisBottom(x).ticks(6).tickFormat(d3.format("d")));
-    yAxis(g, y);
+    const yAxisG = g.append("g").attr("transform", `translate(${m.left},0)`);
+    const drawAxis = (sel, scale) => sel.call(d3.axisLeft(scale).ticks(5).tickFormat(d => d + "%"))
+      .call(a => a.select(".domain").remove())
+      .call(a => a.selectAll(".tick line").attr("x2", width - m.right - m.left).attr("stroke-opacity", 0.1));
     g.append("line").attr("x1", x(2018.3)).attr("x2", x(2018.3)).attr("y1", m.top + 22).attr("y2", height - m.bottom)
       .attr("stroke", "#999").attr("stroke-dasharray", "3,3");
     g.append("text").attr("x", x(2018.3)).attr("y", m.top + 4).attr("text-anchor", "middle").attr("fill", "#555")
       .call(t => t.append("tspan").attr("x", x(2018.3)).text("survey changed"))
       .call(t => t.append("tspan").attr("x", x(2018.3)).attr("dy", 12).text("in 2019"));
+    const evenLine = g.append("g").attr("opacity", 0);
+    evenLine.append("line").attr("x1", m.left).attr("x2", width - m.right).attr("y1", scales.share(50)).attr("y2", scales.share(50)).attr("stroke", "#999").attr("stroke-dasharray", "3,3");
+    evenLine.append("text").attr("x", width - m.right + 6).attr("y", scales.share(50) + 4).attr("fill", "#777").text("even split");
+    evenLine.append("text").attr("x", m.left).attr("y", height - 6).attr("fill", "#777").text("Calculated from each year's boy and girl rates, assuming 51% of kids are boys.");
 
-    const specs = view === "all"
-      ? [{key: "total", name: "All kids", color: "#333", value: d => d.total}]
-      : view === "sex"
-        ? [{key: "boys", name: "Boys", color: palette.sex.Boys, value: d => d.boys}, {key: "girls", name: "Girls", color: palette.sex.Girls, value: d => d.girls}]
-        : [{key: "share", name: "Girls", color: palette.sex.Girls, value: girlShare}];
+    const paths = {};
+    for (const key of keys) {
+      paths[key] = series.map(rows => g.append("path").datum(rows).attr("fill", "none").attr("stroke", specs[key].color).attr("stroke-width", 2.5).attr("opacity", 0));
+    }
+    const labels = g.append("g");
+    const sexNote = g.append("text").attr("x", x(1998)).attr("y", scales.sex(19)).attr("fill", "#333").attr("opacity", 0);
+    const [sa, sb] = series;
+    sexNote.append("tspan").attr("x", x(1998)).attr("font-weight", "bold").text("Gain in percentage points");
+    sexNote.append("tspan").attr("x", x(1998)).attr("dy", 15).text(`1997 to 2018: boys +${gain(sa, "boys").toFixed(1)}, girls +${gain(sa, "girls").toFixed(1)}`);
+    sexNote.append("tspan").attr("x", x(1998)).attr("dy", 15).text(`2019 to 2025: boys +${gain(sb, "boys").toFixed(1)}, girls +${gain(sb, "girls").toFixed(1)}`);
 
-    for (const s of specs) {
-      for (const rows of series) {
-        g.append("path").attr("fill", "none").attr("stroke", s.color).attr("stroke-width", 2.5)
-          .attr("d", d3.line(d => x(d.year_mid), d => y(s.value(d)))(rows));
-      }
-      g.append("text").attr("x", x(last.year_mid) + 8).attr("y", y(s.value(last)) + 4)
-        .attr("fill", s.color).attr("font-weight", "bold").text(`${s.name} ${d3.format(".1~f")(view === "share" ? Math.round(s.value(last)) : s.value(last))}%`);
-      g.append("text").attr("x", x(first.year_mid)).attr("y", y(s.value(first)) - 10)
-        .attr("fill", s.color).text(`${view === "share" ? Math.round(s.value(first)) : s.value(first)}%`);
-    }
-    if (view === "sex") {
-      const [a, b] = series;
-      g.append("text").attr("x", x(1998)).attr("y", y(19)).attr("fill", "#333")
-        .call(t => t.append("tspan").attr("x", x(1998)).attr("font-weight", "bold").text("Gain in percentage points"))
-        .call(t => t.append("tspan").attr("x", x(1998)).attr("dy", 15).text(`1997 to 2018: boys +${gain(a, "boys").toFixed(1)}, girls +${gain(a, "girls").toFixed(1)}`))
-        .call(t => t.append("tspan").attr("x", x(1998)).attr("dy", 15).text(`2019 to 2025: boys +${gain(b, "boys").toFixed(1)}, girls +${gain(b, "girls").toFixed(1)}`));
-    }
-    if (view === "share") {
-      g.append("line").attr("x1", m.left).attr("x2", width - m.right).attr("y1", y(50)).attr("y2", y(50)).attr("stroke", "#999").attr("stroke-dasharray", "3,3");
-      g.append("text").attr("x", width - m.right + 6).attr("y", y(50) + 4).attr("fill", "#777").text("even split");
-      g.append("text").attr("x", m.left).attr("y", height - 6).attr("fill", "#777").text("Calculated from each year's boy and girl rates, assuming 51% of kids are boys.");
-    }
-
-    const pts = specs.flatMap(s => diagnosis.map(d => ({s, d, v: s.value(d)})));
     const dot = g.append("circle").attr("r", 4.5).attr("fill", "white").attr("stroke-width", 2).style("display", "none");
-    g.append("rect").attr("x", m.left).attr("y", m.top).attr("width", width - m.left - m.right).attr("height", height - m.top - m.bottom)
+    let view = null;
+    const overlay = g.append("rect").attr("x", m.left).attr("y", m.top).attr("width", width - m.left - m.right).attr("height", height - m.top - m.bottom)
       .attr("fill", "none").attr("pointer-events", "all")
       .on("pointermove", event => {
         const [mx, my] = d3.pointer(event);
-        const p = d3.least(pts, q => Math.hypot(x(q.d.year_mid) - mx, y(q.v) - my));
-        dot.style("display", null).attr("cx", x(p.d.year_mid)).attr("cy", y(p.v)).attr("stroke", p.s.color);
-        showTip(ctx, x(p.d.year_mid), y(p.v), `<b>${p.d.period}</b> <span style="color:#777">ages ${p.d.ages}</span><br>All kids: ${p.d.total}%<br><span style="color:${palette.sex.Boys}">Boys: ${p.d.boys}%</span><br><span style="color:${palette.sex.Girls}">Girls: ${p.d.girls}%</span><br>Girls' share: about ${Math.round(girlShare(p.d))}%`);
+        const scale = scales[view];
+        const pts = views[view].flatMap(k => diagnosis.map(d => ({k, d, v: specs[k].value(d)})));
+        const p = d3.least(pts, q => Math.hypot(x(q.d.year_mid) - mx, scale(q.v) - my));
+        dot.style("display", null).attr("cx", x(p.d.year_mid)).attr("cy", scale(p.v)).attr("stroke", specs[p.k].color);
+        showTip(ctx, x(p.d.year_mid), scale(p.v), `<b>${p.d.period}</b> <span style="color:#777">ages ${p.d.ages}</span><br>All kids: ${p.d.total}%<br><span style="color:${palette.sex.Boys}">Boys: ${p.d.boys}%</span><br><span style="color:${palette.sex.Girls}">Girls: ${p.d.girls}%</span><br>Girls' share: about ${Math.round(girlShare(p.d))}%`);
       })
       .on("pointerleave", () => { dot.style("display", "none"); ctx.tip.style("display", "none"); });
+
+    function setView(next, animate) {
+      const prev = view;
+      view = next;
+      trendView = next;
+      const dur = animate ? 900 : 0;
+      const oldScale = prev ? scales[prev] : scales[next];
+      const newScale = scales[next];
+      subText.text(subs[next]);
+      buttonG.selectAll("*").remove();
+      buttons(buttonG, [{key: "all", label: "All kids"}, {key: "sex", label: "Boys vs. girls"}, {key: "share", label: "Girls' share"}], next, v => { if (v !== view) setView(v, true); });
+      yAxisG.transition().duration(dur).call(a => drawAxis(a, newScale));
+      dot.style("display", "none");
+      ctx.tip.style("display", "none");
+
+      const repOld = k => prev === "all" ? "total" : prev === "share" ? "share" : (k === "share" ? "girls" : "total");
+      const repNew = k => next === "all" ? "total" : next === "share" ? "share" : (k === "share" ? "girls" : "total");
+      for (const key of keys) {
+        const nowOn = views[next].includes(key);
+        const wasOn = prev ? views[prev].includes(key) : false;
+        paths[key].forEach((p, i) => {
+          const rows = series[i];
+          p.interrupt();
+          if (nowOn && wasOn) {
+            p.transition().duration(dur).attr("d", shapeOf(key, newScale, rows)).attr("opacity", 1);
+          } else if (nowOn) {
+            const from = prev ? repOld(key) : key;
+            p.attr("d", shapeOf(from, prev ? oldScale : newScale, rows)).attr("opacity", prev && from === key ? 0 : 1)
+              .transition().duration(dur).attr("d", shapeOf(key, newScale, rows)).attr("opacity", 1);
+          } else if (wasOn) {
+            const to = repNew(key);
+            p.transition().duration(dur).attr("d", shapeOf(to, newScale, rows))
+              .transition().duration(150).attr("opacity", 0);
+          } else {
+            p.attr("opacity", 0);
+          }
+        });
+      }
+
+      labels.selectAll("*").interrupt().remove();
+      const lg = labels.append("g").attr("opacity", 0);
+      for (const key of views[next]) {
+        lg.append("text").attr("x", x(last.year_mid) + 8).attr("y", newScale(specs[key].value(last)) + 4)
+          .attr("fill", specs[key].color).attr("font-weight", "bold").text(`${specs[key].name} ${fmtEnd(key, last)}%`);
+        lg.append("text").attr("x", x(first.year_mid)).attr("y", newScale(specs[key].value(first)) - 10)
+          .attr("fill", specs[key].color).text(`${fmtEnd(key, first)}%`);
+      }
+      lg.transition().delay(dur * 0.8).duration(300).attr("opacity", 1);
+      sexNote.transition().duration(dur / 2).attr("opacity", next === "sex" ? 1 : 0);
+      evenLine.transition().duration(dur / 2).attr("opacity", next === "share" ? 1 : 0);
+      overlay.raise();
+    }
+
+    setView(trendView, false);
+    return v => setView(v, true);
   }
 
   function missed(g, ctx) {
@@ -236,10 +327,7 @@ function diagnosisScrolly(diagnosis, adults, treatment, palette) {
   return scrolly([
     {text: `Start with everyone. About <b>1 in 10 kids</b> and <b>1 in 13 adults</b> currently have an ADHD diagnosis. Click <b>Break down adults by age</b> and a surprise shows up: adults 18 to 34 have higher rates (<b>about 15%</b>) than kids do (10.5%).<br><br><span style=\"color:#666\">Kids and adults were measured by different surveys, so they're shown in separate panels.</span>`, draw: lifespan},
     {text: `Kids are the only group tracked since the 1990s. <b style="color:${palette.sex.Boys}">Boys</b> are still diagnosed more often, and their rate grew by more percentage points. But because <b style="color:${palette.sex.Girls}">girls</b> started so low, their share of diagnosed kids rose from <b>about 1 in 4 to about 1 in 3</b>. Use the buttons to switch views.`,
-      draw: function step(g, ctx) {
-        const redraw = view => { trendView = view; g.selectAll("*").remove(); ctx.tip.style("display", "none"); kidsTrend(g, ctx, trendView, redraw); };
-        kidsTrend(g, ctx, trendView, redraw);
-      }},
+      draw: (g, ctx) => kidsTrend(g, ctx)},
     {text: `Research finds girls more often have the inattentive type of ADHD, which is less disruptive and easier to overlook (Mowlem et al., 2019). Many of them show up later. <b style="color:${palette.sex.Women}">Most women with ADHD weren't diagnosed until adulthood</b>, even though adult men and women now have nearly the same rate.`, draw: missed}
   ], {width, height});
 }
